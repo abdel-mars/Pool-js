@@ -1,0 +1,48 @@
+function defaultCurry(obj1) {
+  return function (obj2) {
+    return { ...obj1, ...obj2 };
+  };
+}
+
+function mapCurry(fn) {
+  return function (obj) {
+    return Object.fromEntries(
+      Object.entries(obj).map(([k, v]) => fn([k, v]))
+    );
+  };
+}
+function reduceCurry(fn) {
+  return function (obj, i) {
+    return Object.entries(obj).reduce((acc, entry) => fn(acc, entry), i);
+  };
+}
+function filterCurry(fn) {
+  return function (obj) {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([k, v]) => fn([k, v]))
+    );
+  };
+}
+
+function reduceScore(personnel, i) {
+  const forceUsers = filterCurry(([_, v]) => v.isForceUser)(personnel);
+  return reduceCurry((acc, [_, v]) => acc + v.pilotingScore + v.shootingScore)(
+    forceUsers,
+    i
+  );
+}
+
+
+function filterForce(personnel) {
+  return filterCurry(([_, v]) => v.isForceUser && v.shootingScore >= 80)(personnel);
+}
+
+function mapAverage(personnel) {
+  return mapCurry(([k, v]) => [
+    k,
+    {
+      ...v,
+      averageScore: (v.pilotingScore + v.shootingScore) / 2,
+    },
+  ])(personnel);
+}
